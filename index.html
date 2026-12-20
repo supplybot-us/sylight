@@ -190,7 +190,7 @@
     <small id="why"></small>
   </div>
 </div>
-<iframe id="shop" title="Shop" allow="autoplay; clipboard-write; fullscreen; web-share"></iframe>
+<iframe id="shop" title="Shop" allow="autoplay; clipboard-write; fullscreen; web-share; screen-wake-lock"></iframe>
 <script>
   /* ✏️ Your public shop deployment's Web app URL (ends in /exec), and the order link this page shows when no other is asked for */
   var EXEC = "https://script.google.com/macros/s/AKfycbyQNdeSgxfY0Te2MJyc-8RCI3ywXHs6HH6_2w_1HpCIzImyvdaR0SM5b1Qde46JSHW5Hg/exec";
@@ -202,6 +202,11 @@
 
   /* ?shop=…&o=… on this page picks the order link (and one order); otherwise SHOP is shown */
   var q = new URLSearchParams(location.search); if (!q.get('shop')) q.set('shop', SHOP); q.delete('via'); q.delete('api');
+  /* 🔆 the portal's art mode asks this page to keep the screen awake (the page on top may hold the wake lock; the shop's frames usually may not) */
+  (function () { var want = false, lock = null, asking = false;
+    function get() { if (!want || lock || asking || !navigator.wakeLock || document.visibilityState !== 'visible') return; asking = true; navigator.wakeLock.request('screen').then(function (l) { asking = false; lock = l; l.addEventListener('release', function () { lock = null; }); if (!want) { l.release(); lock = null; } }).catch(function () { asking = false; }); }
+    addEventListener('message', function (e) { var d = e.data; if (!d || typeof d !== 'object' || typeof d.sbWake !== 'boolean') return; want = d.sbWake; if (want) get(); else if (lock) { try { lock.release(); } catch (x) {} lock = null; } });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') get(); }); })();
 
   /* 🔮 which sealed-order screen this is (none for the shop itself or a customer portal): paying by card, coming back from paying, or opening one order.
      Each step starts at a real moment: the percentage waits just under the next step until that moment comes, then the ring fills to 100% */
