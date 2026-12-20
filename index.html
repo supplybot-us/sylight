@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0820">
-<title>Shine 💫 Your Light 🕯️ Brainwave Tracks 🙏</title>
+<title>Shine 💫 Your Light 🕯️ Brainwave Tracks</title>
 <!-- 🔖 the tab icon straight away: upload your logo to the repository as favicon.png (the order link's logo replaces it once the shop answers) -->
 <script>(function () { var f = ''; try { f = localStorage.getItem('sbSiteIco') || ''; } catch (x) {} if (!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f)) f = 'favicon.png'; document.write('<link rel="icon" type="image/png" href="' + f + '">'); })();</script>
 <link rel="apple-touch-icon" href="favicon.png">
@@ -77,6 +77,9 @@
   @media (prefers-reduced-motion: reduce) { .eq.bk i.on:last-child { animation: none; } }
   @keyframes eq { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
   .pc { font-weight: 800; font-size: 26px; line-height: 1.2; margin: 0 0 12px; font-variant-numeric: tabular-nums; color: var(--text); }
+  /* 🏷 which task this screen is for */
+  #task { display: table; margin: -4px auto 12px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: .03em; color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent); border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent); }
+  #task:empty { display: none; }
   #title { font-weight: 800; font-size: 22px; margin-bottom: 4px; letter-spacing: .01em; }
   #title:empty { display: none; }
   #msg { color: var(--muted); min-height: 1.5em; transition: opacity .35s; }
@@ -179,7 +182,7 @@
       <span class="cn"><i style="left:96%;top:69%"></i><i style="left:35%;top:97%"></i><i style="left:2%;top:46%"></i><i style="left:39%;top:2%"></i><i style="left:93%;top:22%"></i></span><span class="bu"></span><div class="wax">✦</div></div>
       <div id="sealPc">0%</div><div id="sealNow" aria-live="polite"></div><ol id="sealOl"></ol><small id="sealFt"></small></div>
     <div id="ptb"></div><div id="pthi"></div><div class="eq" id="spin"></div>
-    <div class="pc" id="pc">0%</div><div id="ptm">Tuning in to your tracks…</div>
+    <div class="pc" id="pc">0%</div><div id="task"></div><div id="ptm">Tuning in to your tracks…</div>
     <div id="title"></div>
     <div id="sub">Get ready for deep relaxation and focus</div>
     <div id="breath" aria-live="off"></div>
@@ -226,6 +229,9 @@
   var google_url = EXEC + '?' + q.toString();
   /* 🕘 a booking link has its own loading screen: the times of the day light up, and the words are about finding and holding a time */
   var BOOKM = q.get('book') === '1' && !SEALM ? (q.get('appt') ? 'appt' : 'book') : '';
+  /* 🏷 the task this loading screen is for: the site opens the shop, portals, gifts, gift cards, orders, bookings…, so it says which */
+  var TASK = BOOKM === 'appt' ? '🕘 Opening your appointment' : BOOKM ? '🕘 Opening the booking calendar' : SEALM === 'pay' ? '🔒 Taking you to secure checkout' : SEALM === 'paid' ? '✅ Confirming your payment' : SEALM === 'order' ? '📦 Opening your order' : q.get('portal') === '1' ? (q.get('gc') ? '🎟 Adding your gift card' : '🎧 Opening your portal') : q.get('gift') ? '🎁 Opening your gift' : q.get('card') ? '🎟 Opening your gift card' : q.get('gsid') ? '🎟 Confirming your gift card' : q.get('buygc') ? '🎟 Opening the gift card shop' : q.get('pl') ? '🎶 Opening a shared playlist' : (q.get('login') || q.get('signup')) ? '🔑 Signing you in' : '🛍 Opening the shop';
+  try { var tke = document.getElementById('task'); if (tke) tke.textContent = TASK; } catch (x) {}
   if (BOOKM) { document.documentElement.classList.add('bookm'); try { document.title = BOOKM === 'appt' ? 'Your hour' : 'Choose your hour'; } catch (x) {}
     document.getElementById('title').textContent = BOOKM === 'appt' ? 'Your hour is written' : 'Your hour is coming';
     document.getElementById('sub').textContent = BOOKM === 'appt' ? 'What was set in motion is unfolding' : 'The days ahead are unfolding';
