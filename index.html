@@ -209,7 +209,10 @@
     function get() { if (!want || lock || asking || !navigator.wakeLock || document.visibilityState !== 'visible') return; asking = true; navigator.wakeLock.request('screen').then(function (l) { asking = false; lock = l; l.addEventListener('release', function () { lock = null; }); if (!want) { l.release(); lock = null; } }).catch(function () { asking = false; }); }
     addEventListener('message', function (e) { var d = e.data; if (!d || typeof d !== 'object' || typeof d.sbWake !== 'boolean') return; want = d.sbWake; if (want) get(); else if (lock) { try { lock.release(); } catch (x) {} lock = null; } });
     /* 🎨 the portal asks for the phone's browser colour (its player style, or its theme) */
-    addEventListener('message', function (e) { var d = e.data; if (!d || typeof d !== 'object' || typeof d.sbBar !== 'string') return; var c = d.sbBar.trim(); if (!/^(#[0-9a-fA-F]{3,8}|rgba?\([0-9.,\s%]+\))$/.test(c)) return; var m = document.querySelector('meta[name=theme-color]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); } m.content = c; });
+    addEventListener('message', function (e) { var d = e.data; if (!d || typeof d !== 'object' || typeof d.sbBar !== 'string') return; var c = d.sbBar.trim(); if (!/^(#[0-9a-fA-F]{3,8}|rgba?\([0-9.,\s%]+\))$/.test(c)) return; BAR = c; barSet(); });
+    /* (the page's own look also sets the colour, as it loads and again when the shop's look arrives: the portal's colour is put back each time) */
+    var BAR = ''; function barSet() { if (!BAR) return; var m = document.querySelector('meta[name=theme-color]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); } if (m.content !== BAR) m.content = BAR; }
+    try { new MutationObserver(barSet).observe(document.head, { subtree: true, childList: true, attributes: true, attributeFilter: ['content'] }); } catch (x) {}
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') get(); }); })();
 
   /* 🔮 which sealed-order screen this is (none for the shop itself or a customer portal): paying by card, coming back from paying, or opening one order.
