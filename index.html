@@ -197,10 +197,21 @@
   /* ✏️ Your public shop deployment's Web app URL (ends in /exec), and the order link this page shows when no other is asked for */
   var EXEC = "https://script.google.com/macros/s/AKfycbyQNdeSgxfY0Te2MJyc-8RCI3ywXHs6HH6_2w_1HpCIzImyvdaR0SM5b1Qde46JSHW5Hg/exec";
   var SHOP = "0bf5d70823434753a1c07315b5b4265f";
-  /* ✉️ ?join=1 (the link in "You're invited to join Supplybot" emails) goes straight to the Supplybot sign-up page */
-  if (/[?&]join=1(&|$)/.test(location.search)) { try { document.title = 'Join Supplybot'; } catch (x) {} location.replace(EXEC + '?signup=1'); }
-  /* 🤖 ?app=1 (the "Open Supplybot" button in account emails) opens Supplybot itself */
-  else if (/[?&]app=1(&|$)/.test(location.search)) { try { document.title = 'Supplybot'; } catch (x) {} location.replace(EXEC); }
+  /* 🔐 Supplybot itself, inside this page (so Google's "created by a Google Apps Script user" bar never shows):
+     ?join=1 (sign-up links) opens Create my account, ?acct=… the Log in page (also ?acct=pay, ?acct=out, and ?acct=paid back from Stripe),
+     ?app=1 Supplybot; and the page inside can ask to open someone's own Supplybot here (sbGo) */
+  (function () { var p = new URLSearchParams(location.search), a = p.get('acct'), j = p.get('join') === '1', u = '';
+    if (j) u = '?signup=1'; else if (p.get('app') === '1') u = '?app=1';
+    else if (a) { u = '?acct=1' + (/^(pay|out|paid)$/.test(a) ? '&' + a + '=1' : ''); var sid = p.get('sid'); if (sid && /^cs_(live|test)_[A-Za-z0-9]{10,}$/.test(sid)) u += '&sid=' + encodeURIComponent(sid); }
+    if (!u) return;
+    try { document.title = j ? 'Join Supplybot' : 'Supplybot'; } catch (x) {}
+    try { history.replaceState(null, '', location.pathname + (j ? '?join=1' : p.get('app') === '1' ? '?app=1' : '?acct=1')); } catch (x) {}
+    var st = document.createElement('style'); st.textContent = 'html,body{margin:0;height:100%;overflow:hidden;background:#0b0820}body>*:not(#sbApp){display:none!important}#sbApp{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}'; document.head.appendChild(st);
+    var f = document.createElement('iframe'); f.id = 'sbApp'; f.title = 'Supplybot'; f.allow = 'autoplay; clipboard-write; fullscreen; web-share; screen-wake-lock; camera; microphone; geolocation'; f.src = EXEC + u; document.body.appendChild(f);
+    addEventListener('message', function (e) { var h = ''; try { h = new URL(e.origin).hostname; } catch (x) { return; } var d = e.data;
+      if (!/\.googleusercontent\.com$/.test(h) || !d || typeof d.sbGo !== 'string') return; if (d.sbGo.indexOf(EXEC + '?') === 0) f.src = d.sbGo; });
+    throw 'supplybot';   /* the rest of this page (the shop) isn't needed */
+  })();
 
   /* ?shop=…&o=… on this page picks the order link (and one order); otherwise SHOP is shown */
   var q = new URLSearchParams(location.search); if (!q.get('shop')) q.set('shop', SHOP); q.delete('via'); q.delete('api');
